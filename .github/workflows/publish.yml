@@ -25,7 +25,9 @@ jobs:
     # Set the repository variable R2_ENDPOINT, and the two secrets below, to turn
     # publishing on.
     if: vars.R2_ENDPOINT != '' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # On my own cluster (homelab's argocd/apps/arc-runners-jakerobb-dev/), because
+    # the R2 token only works from my home IP address.
+    runs-on: arc-runner-network-designer
     timeout-minutes: 10
 
     steps:
@@ -53,13 +55,8 @@ jobs:
       # and go first. Old ones are left for pages that are already open.
       - name: Upload
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
-          AWS_ENDPOINT_URL: ${{ vars.R2_ENDPOINT }}
-          DESTINATION: s3://jakerobb-dev-apps/network-designer/${{ inputs.channel || 'beta' }}
-        run: |
-          aws s3 cp dist/assets "$DESTINATION/assets" --recursive --no-progress \
-            --cache-control "public, max-age=31536000, immutable"
-          aws s3 cp dist "$DESTINATION" --recursive --exclude "assets/*" --no-progress \
-            --cache-control "no-cache"
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CHANNEL: ${{ inputs.channel || 'beta' }}
+        run: node scripts/upload.mjs dist "jakerobb-dev-apps/network-designer/$CHANNEL" --immutable assets
