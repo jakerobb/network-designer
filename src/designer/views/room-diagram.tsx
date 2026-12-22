@@ -14,6 +14,7 @@ import {useViewScope} from "@/designer/view-scope-context";
 import {useUnitPreference} from "@/designer/unit-prefs-context";
 import {mmToFriendlyUnits} from "@/designer/dimension";
 import DeviceDiagram from "@/designer/views/device-diagram";
+import {pressHandlers} from "@/designer/views/press-handlers";
 import {useInventory} from "@/designer/inventory-context";
 import {Rack} from "@/designer/types/rack";
 
@@ -42,7 +43,7 @@ function DimensionArrows({room}: { room: Room }) {
   const labelGapXWidth = labelGapEndX - labelGapStartX;
   const labelGapYLength = labelGapEndY - labelGapStartY;
   return (
-    <>
+    <Group listening={false}>
       {/* horizontal arrow */}
       <Line points={[
         minX + halfStroke, minY + offset,
@@ -101,12 +102,30 @@ function DimensionArrows({room}: { room: Room }) {
       />
 
 
-    </>
+    </Group>
   );
 }
 
-export default function RoomDiagram({room, building}: Props) {
+// A component defined inside RoomDiagram would be a new one on every render, and get new shapes. Konva only recognizes
+// a double click if both clicks are on the same shape.
+function ItemDiagram({itemId}: { itemId: Identifier }) {
   const {inventory} = useInventory();
+  const item = inventory.getItem(itemId);
+  if (!item) {
+    return null
+  }
+  switch (itemId.type) {
+    case "device":
+      return <DeviceDiagram device={item as Device}/>;
+    case "rack":
+      return <RackDiagram rack={item as Rack}/>;
+    default:
+      console.warn("Unsupported item type for diagram:", itemId.type);
+      return null;
+  }
+}
+
+export default function RoomDiagram({room, building}: Props) {
   const {selection, setSelection, hover, setHover, unsetHover, renderOrder} = useSelection();
   const defaultWallColor = room.wallColor || "#555555";
   const [wallColor, setWallColor] = useState(defaultWallColor);
@@ -138,7 +157,8 @@ export default function RoomDiagram({room, building}: Props) {
   const offset = wallThickness / 2;
   const {width: roomWidth, length: roomLength, minX, minY} = getBounds(room);
 
-  function RoomWalls({room}: Props) {
+  // Not a component, for the same reason.
+  function drawWalls() {
     const xOffset = room.position.x - offset;
     const yOffset = room.position.y - offset;
     if (hasDimensions(room.geometry)) {
@@ -150,8 +170,7 @@ export default function RoomDiagram({room, building}: Props) {
               fill={"#ffffff"}
               strokeWidth={room.wallThickness}
               stroke={wallColor}
-              onClick={onClick}
-              onDblClick={() => onDoubleClick()}
+              {...pressHandlers(onClick, onDoubleClick)}
               onMouseEnter={() => setHover(room.id)}
               onMouseLeave={() => unsetHover(room.id)}
         />
@@ -163,8 +182,7 @@ export default function RoomDiagram({room, building}: Props) {
               stroke={wallColor}
               fill={"#ffffff"}
               closed
-              onClick={onClick}
-              onDblClick={() => onDoubleClick()}
+              {...pressHandlers(onClick, onDoubleClick)}
               onMouseEnter={() => setHover(room.id)}
               onMouseLeave={() => unsetHover(room.id)}
         />
@@ -172,26 +190,10 @@ export default function RoomDiagram({room, building}: Props) {
     }
   }
 
-  function ItemDiagram({itemId}: { itemId: Identifier }) {
-    const item = inventory.getItem(itemId);
-    if (!item) {
-      return null
-    }
-    switch (itemId.type) {
-      case "device":
-        return <DeviceDiagram device={item as Device} detail/>;
-      case "rack":
-        return <RackDiagram rack={item as Rack}/>;
-      default:
-        console.warn("Unsupported item type for diagram:", itemId.type);
-        return null;
-    }
-  }
-
   const itemPositions = room.items.slice().sort((a, b) => renderOrder(a.itemId, b.itemId));
   return (
     <>
-      <RoomWalls room={room}/>
+      {drawWalls()}
       <Text x={minX}
             y={minY}
             text={room.label}
@@ -201,16 +203,15 @@ export default function RoomDiagram({room, building}: Props) {
             width={roomWidth - offset * 2}
             height={roomLength - offset * 2}
             verticalAlign="middle"
-            onClick={onClick}
+            {...pressHandlers(onClick, onDoubleClick)}
             onMouseEnter={() => setHover(room.id)}
             onMouseLeave={() => unsetHover(room.id)}
-            onDblClick={() => onDoubleClick()}
       />
       {idMatches(hover, room.id) && <DimensionArrows room={room}/>}
       <Group x={(room.position?.x || 0) + room.wallThickness} y={(room.position?.y || 0) + wallThickness}>
-        {itemPositions.map((itemPosition, i) => {
+        {itemPositions.map((itemPosition) => {
           return (
-            <Group key={i}
+            <Group key={itemPosition.itemId.id}
                    x={(itemPosition.position.x || 0) + wallThickness}
                    y={(itemPosition.position.y || 0) + wallThickness}>
               <ItemDiagram itemId={itemPosition.itemId}/>

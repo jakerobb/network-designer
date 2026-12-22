@@ -3,6 +3,7 @@ import {Rect} from "react-konva";
 import {Identifier, idMatches} from "@/designer/types";
 import {useSelection} from "@/designer/selection-context";
 import {useViewScope} from "@/designer/view-scope-context";
+import {pressHandlers} from "@/designer/views/press-handlers";
 
 type Props = {
   x: number,
@@ -44,8 +45,7 @@ export default function HoverHighlight({x, y, width, height, itemId}: Props) {
         shadowBlur={idMatches(hover, itemId) ? 5 : 0}
         onMouseEnter={() => setHover(itemId)}
         onMouseLeave={() => unsetHover(itemId)}
-        onClick={() => onClick()}
-        onDblClick={() => onDoubleClick()}
+        {...pressHandlers(onClick, onDoubleClick)}
         strokeWidth={2 / scale}
         cornerRadius={0}
       />

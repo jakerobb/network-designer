@@ -1,6 +1,6 @@
 import React from "react";
 import {Group, Rect} from "react-konva";
-import {Device} from "@/designer/types";
+import {Device, getFaceSize} from "@/designer/types";
 import HoverHighlight from "@/designer/views/hover-highlight";
 
 type DeviceDiagramProps = {
@@ -36,18 +36,14 @@ export default function DeviceDiagram({device, face = "front", detail = false}: 
     )
   }
 
-  let height = definition.dimensions.length;
-  if (definition.rackMount && definition.rackUnits) {
-    height = definition.rackUnits * 44;
-  }
-
+  const {width, height} = getFaceSize(definition);
   const ports = (definition.ports || []).filter(port => port.position.face === face);
   const features = (definition.features || []).filter(feature => feature.position.face === face);
   return (
     <>
       <Rect x={0}
             y={0}
-            width={442}
+            width={width}
             height={height}
             fill={definition.color}
             stroke={definition.borderColor}
@@ -77,7 +73,7 @@ export default function DeviceDiagram({device, face = "front", detail = false}: 
       <HoverHighlight
         x={0}
         y={0}
-        width={442}
+        width={width}
         height={height}
         itemId={device.id}
       />

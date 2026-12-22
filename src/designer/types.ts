@@ -258,6 +258,14 @@ export type DeviceDefinition = {
   dimensions: Dimensions;
 }
 
+export const rackUnitHeight = 44;
+
+/** How big a device looks from the front or back, in millimeters. */
+export function getFaceSize({dimensions, rackMount, rackUnits}: DeviceDefinition): {width: number; height: number} {
+  if (rackMount && rackUnits) return {width: 442, height: rackUnits * rackUnitHeight};
+  return {width: dimensions.width, height: dimensions.height ?? rackUnitHeight};
+}
+
 export type Link = Identifiable & {
   from: { deviceId: Identifier; portNumber: number };
   to: { deviceId: Identifier; portNumber: number };

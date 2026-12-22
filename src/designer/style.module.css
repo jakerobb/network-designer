@@ -27,8 +27,7 @@
 }
 
 .networkDesignerView {
-  display: flex;
-  flex-direction: row;
+  @apply flex flex-col lg:flex-row;
 }
 
 .equipmentSelection {

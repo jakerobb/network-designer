@@ -23,7 +23,7 @@ export default function FloorDiagram({floor, building}: Props) {
     <Group x={floor.position?.x || 0} y={floor.position?.y || 0}>
       <>
         {
-          rooms.map((room, i) => <RoomDiagram key={i} room={room} building={building}/>)
+          rooms.map((room) => <RoomDiagram key={room.id.id} room={room} building={building}/>)
         }
       </>
     </Group>

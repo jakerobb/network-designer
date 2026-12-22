@@ -10,14 +10,69 @@
   width: 100%;
   height: 100%;
   min-height: 80vh;
+  min-width: 0;
   flex-grow: 1;
+
+  /* The sidebar is below, so leave room to scroll the page to it. */
+  @media (width < 64rem) {
+    flex: none;
+    height: 70vh;
+    min-height: 0;
+  }
+}
+
+.drawing {
+  position: relative;
+  /* Lets the drawing shrink to the space that's left under the toolbar. */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.floorSwitcher {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #000000;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  /* Tapping back and forth between floors shouldn't zoom the page. */
+  touch-action: manipulation;
+
+  /* Every button in the app has a border and a margin, so this has to be more specific than that. */
+  button.floorButton.floorButton {
+    min-height: 34px;
+    margin: 0;
+    padding: 4px 12px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  button.floorButton + button.floorButton.floorButton {
+    border-top: 1px solid #cccccc;
+  }
+
+  button.floorButton.floorButton[aria-pressed="true"] {
+    background-color: #0066cc;
+    color: #ffffff;
+  }
 }
 
 .viewPort {
   border: 1px solid #cccccc;
   border-top: none;
   border-radius: 0 0 10px 10px;
+  max-width: 100%;
   overflow: scroll;
+}
+
+.scrollArea {
+  /* Near the edges, the canvas goes past them. */
+  overflow: hidden;
 }
 
 .breadcrumbLink {
@@ -37,6 +92,8 @@
 .toolbar {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  row-gap: 4px;
   align-items: center;
   border: 1px solid #cccccc;
   padding-top: 5px;
@@ -56,6 +113,7 @@
   }
 
   .spacer {
+    @apply max-lg:hidden;
     flex-grow: 1;
   }
 
@@ -79,7 +137,7 @@
   }
 
   .unitToggle {
-    margin-right: 20px;
+    margin: 0 10px;
   }
 
 }

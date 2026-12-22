@@ -1,3 +1,4 @@
+import "@/shared/konva-global";
 import styles from "./style.module.css";
 import React, {SyntheticEvent} from "react";
 import catalog from "@/designer/catalog/";

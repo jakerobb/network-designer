@@ -1,17 +1,19 @@
 import React, {useEffect} from "react";
-import {Group, Layer, Stage} from "react-konva";
+import {Group} from "react-konva";
 import {useInventory} from "@/designer/inventory-context";
 import NetworkDiagram from "@/designer/views/network-diagram";
 import {useViewScope} from "@/designer/view-scope-context";
 import {idMatches} from "@/designer/types";
 import BuildingDiagram from "@/designer/views/building-diagram";
 import FloorDiagram from "@/designer/views/floor-diagram";
+import FloorSwitcher from "@/designer/views/floor-switcher";
 import RackDiagram from "@/designer/views/rack-diagram";
 import RoomDiagram from "@/designer/views/room-diagram";
 import DeviceDiagram from "@/designer/views/device-diagram";
 import styles from "./style.module.css"
 import Breadcrumbs from "@/designer/views/breadcrumbs";
 import Konva from "konva";
+import ScrollingStage from "@/designer/views/scrolling-stage";
 import Toolbar from "@/designer/views/toolbar";
 
 export default function View() {
@@ -23,13 +25,12 @@ export default function View() {
     canvasSize,
     canvasOffset,
     setCanvasSize,
-    setScaleFor,
+    fitContents,
     showDetail,
     deviceFace,
   } = useViewScope();
   const containerRef = React.useRef<HTMLDivElement>(null);
   const controlsRef = React.useRef<HTMLDivElement>(null);
-  const viewPortRef = React.useRef<HTMLDivElement>(null);
   const stageRef = React.useRef<Konva.Stage>(null);
 
   useEffect(() => {
@@ -47,25 +48,16 @@ export default function View() {
   }, []);
 
   useEffect(() => {
-    if (viewPortRef.current) {
-      viewPortRef.current.scrollLeft = -canvasOffset.x;
-      viewPortRef.current.scrollTop = -canvasOffset.y;
-    }
-  }, [canvasOffset]);
-
-  useEffect(() => {
     resetViewScope(inventory.networks[0].id);
   }, []);
 
   useEffect(() => {
     const viewItem = inventory.getItem(viewScope);
     if (viewItem) {
-      setScaleFor(viewItem);
+      // This is the first time that the drawing's real size is known.
+      fitContents(viewItem);
     }
   }, [viewScope]);
-
-  // todo: make the viewPort div scrollable and set it to fill the available space
-  // todo: figure out how big the canvas should really be
 
   let viewElements: React.JSX.Element[] = [];
   switch (viewScope?.type) {
@@ -113,17 +105,13 @@ export default function View() {
         <Breadcrumbs/>
         <Toolbar stageRef={stageRef}/>
       </div>
-      <div ref={viewPortRef} style={{width: canvasSize.width, height: canvasSize.height}} className={styles.viewPort}>
-        <Stage ref={stageRef}
-               width={5000}
-               height={5000}
-               scale={{x: scale, y: scale}}>
-          <Layer>
-            <Group x={2000 / scale} y={2000 / scale}>
-              {viewElements}
-            </Group>
-          </Layer>
-        </Stage>
+      <div className={styles.drawing}>
+        <ScrollingStage size={canvasSize} offset={canvasOffset} scale={scale} stageRef={stageRef}>
+          <Group x={2000 / scale} y={2000 / scale}>
+            {viewElements}
+          </Group>
+        </ScrollingStage>
+        <FloorSwitcher/>
       </div>
     </div>
   );

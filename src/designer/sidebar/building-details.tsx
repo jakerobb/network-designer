@@ -3,7 +3,7 @@ import styles from "@/designer/sidebar/style.module.css";
 import {useViewScope} from "@/designer/view-scope-context";
 import {useSelection} from "@/designer/selection-context";
 import {useFloor} from "@/designer/floor-context";
-import clsx from "clsx";
+import {floorsFromTop, getShownFloor} from "@/designer/floors";
 import React from "react";
 
 type Props = {
@@ -13,7 +13,8 @@ type Props = {
 export default function BuildingDetails({building}: Props) {
   const {pushViewScope} = useViewScope();
   const {hover, setHover, unsetHover} = useSelection();
-  const {floorId, setFloorId} = useFloor();
+  const {floorId, showFloor} = useFloor();
+  const shownFloor = getShownFloor(building, floorId);
 
   return (
     <div className={styles.buildingDetails}>
@@ -22,14 +23,15 @@ export default function BuildingDetails({building}: Props) {
           Floors:
         </div>
         <div className={styles.floorsList}>
-          {building.floors.map((floor, index) => (
-            <React.Fragment key={index}>
-              <div className={styles.floorLabel}>
-                <a onClick={
-                  () => {
-                    setFloorId(floor.id);
-                  }
-                } className={clsx(idMatches(floorId, floor.id) && styles.activeFloor)}>{floor.label}</a>
+          {floorsFromTop(building).map((floor) => (
+            <React.Fragment key={floor.id.id}>
+              <div>
+                <button type="button"
+                        aria-pressed={floor === shownFloor}
+                        className={styles.floorLink}
+                        onClick={() => floor !== shownFloor && showFloor(floor.id)}>
+                  {floor.label}
+                </button>
               </div>
               <div className={styles.floorsList}>
                 {floor.rooms.map((room, index) => (
