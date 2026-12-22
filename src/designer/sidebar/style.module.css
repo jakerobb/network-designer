@@ -1,11 +1,9 @@
 @reference "tailwindcss";
 
 .sidebar {
-  flex-basis: 300px;
-  flex-grow: 0;
-  flex-shrink: 0;
-  margin-left: 1em;
-  margin-top: 4em;
+  @apply mt-4 lg:mt-[4em] lg:ml-[1em] lg:grow-0 lg:shrink-0 lg:basis-[300px];
+  /* A double tap opens an item, instead of zooming the page. */
+  touch-action: manipulation;
 
   .tabs {
 
@@ -72,8 +70,20 @@
 
   }
 
-  .floorLabel {
+  button.floorLink {
+    margin: 0;
+    padding: 2px 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    color: #0066cc;
+    text-decoration: underline;
+  }
 
+  button.floorLink[aria-pressed="true"] {
+    color: inherit;
+    font-weight: bold;
+    text-decoration: none;
   }
 
   .rackUnitsLabel {

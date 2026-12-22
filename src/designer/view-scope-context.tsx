@@ -3,6 +3,7 @@ import {
   Bounds,
   Device, Face,
   getBounds,
+  getFaceSize,
   hasDimensions,
   Identifiable,
   Identifier, idMatches,
@@ -11,6 +12,7 @@ import {
   Network,
   PhysicalItem
 } from "@/designer/types";
+import type {Rack} from "@/designer/types/rack";
 import {useInventory} from "@/designer/inventory-context";
 import {useSelection} from "@/designer/selection-context";
 
@@ -122,7 +124,7 @@ export function ViewScopeProvider({children}: { children: ReactNode }) {
 
   function setScaleForPhysicalItem(viewItem: PhysicalItem): number | undefined {
     if (hasDimensions(viewItem.geometry)) {
-      const {width, length} = getBounds(viewItem);
+      const {width, length} = getItemBounds(viewItem)!;
       const scaleX = canvasSize.width / width;
       const scaleY = canvasSize.height / length;
       const newScale = Math.min(scaleX, scaleY) / 1.1;
@@ -165,8 +167,21 @@ export function ViewScopeProvider({children}: { children: ReactNode }) {
     }
   }
 
+  // Racks and devices have no position of their own. They're drawn at the origin.
+  function boundsAtOrigin(width: number, length: number): Bounds {
+    return {minX: 0, maxX: width, minY: 0, maxY: length, width, length, centerX: width / 2, centerY: length / 2};
+  }
+
   function getItemBounds(item: Identifiable): Bounds | undefined {
-    if (isPhysicalItem(item)) {
+    if (item.id.type === "rack") {
+      const rack = item as Rack;
+      const {width, length} = rack.geometry.dimensions!;
+      return boundsAtOrigin(width, showDetail ? rack.getFaceHeight() : length);
+    } else if (item.id.type === "device") {
+      const {definition} = item as Device;
+      const {width, height} = getFaceSize(definition);
+      return boundsAtOrigin(width, showDetail ? height : definition.dimensions.length);
+    } else if (isPhysicalItem(item)) {
       return getBounds(item);
     } else if (item.id.type === "network") {
       const network = item as Network;

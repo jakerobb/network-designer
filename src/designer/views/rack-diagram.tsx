@@ -1,14 +1,12 @@
 import React from "react";
 import {Group, Rect, Text} from "react-konva";
-import {Face} from "@/designer/types";
+import {Face, rackUnitHeight} from "@/designer/types";
 import {Rack} from "@/designer/types/rack";
 import {useInventory} from "@/designer/inventory-context";
 import { useSelection } from "@/designer/selection-context";
 import DeviceDiagram from "./device-diagram";
 import HoverHighlight from "@/designer/views/hover-highlight";
 import {useViewScope} from "@/designer/view-scope-context";
-
-const rackUnitHeight = 44;
 
 type RackProps = {
   rack: Rack;
@@ -73,28 +71,30 @@ function RackView({rack, face}: { rack: Rack, face: Face }) {
   const devicePositions = rack.devices.slice().sort((a, b) => renderOrder(a.deviceId, b.deviceId));
   return (
     <>
-      <Rect fill={rack.bodyColor}
-            x={0}
-            y={0}
-            width={rack.sideWidth}
-            height={rack.rackUnits * rackUnitHeight + rack.topHeight + rack.bottomHeight}/>
-      <Rect fill={rack.bodyColor}
-            x={rack.geometry.dimensions!.width - rack.sideWidth}
-            y={0}
-            width={rack.sideWidth}
-            height={rack.rackUnits * rackUnitHeight + rack.topHeight + rack.bottomHeight}/>
-      <Rect fill={rack.bodyColor} x={0} y={0} width={rack.geometry.dimensions!.width} height={rack.topHeight}/>
-      <Rect fill={rack.bodyColor}
-            x={0}
-            y={rack.topHeight + rackUnitHeight * rack.rackUnits}
-            width={rack.geometry.dimensions!.width}
-            height={rack.topHeight}/>
-      <Group x={rackCenterX} y={rackTopOffset}>
-        <RackRail rack={rack} xOffset={-221}/>
-        <RackRail rack={rack} xOffset={221}/>
+      <Group listening={false}>
+        <Rect fill={rack.bodyColor}
+              x={0}
+              y={0}
+              width={rack.sideWidth}
+              height={rack.rackUnits * rackUnitHeight + rack.topHeight + rack.bottomHeight}/>
+        <Rect fill={rack.bodyColor}
+              x={rack.geometry.dimensions!.width - rack.sideWidth}
+              y={0}
+              width={rack.sideWidth}
+              height={rack.rackUnits * rackUnitHeight + rack.topHeight + rack.bottomHeight}/>
+        <Rect fill={rack.bodyColor} x={0} y={0} width={rack.geometry.dimensions!.width} height={rack.topHeight}/>
+        <Rect fill={rack.bodyColor}
+              x={0}
+              y={rack.topHeight + rackUnitHeight * rack.rackUnits}
+              width={rack.geometry.dimensions!.width}
+              height={rack.topHeight}/>
+        <Group x={rackCenterX} y={rackTopOffset}>
+          <RackRail rack={rack} xOffset={-221}/>
+          <RackRail rack={rack} xOffset={221}/>
+        </Group>
       </Group>
       <Group x={rackLeftOffset} y={rackTopOffset}>
-        {devicePositions.map((devicePosition, index) => {
+        {devicePositions.map((devicePosition) => {
           if (!devicePosition) {
             return null;
           }
@@ -115,7 +115,7 @@ function RackView({rack, face}: { rack: Rack, face: Face }) {
             height = 1000; // ridiculous fallback to draw attention to the problem -- hopefully no real device is 1m tall!
           }
           return (
-            <Group key={index} x={0} y={verticalOffset} height={height}>
+            <Group key={devicePosition.deviceId.id} x={0} y={verticalOffset} height={height}>
               <DeviceDiagram device={device} face={face} detail />
             </Group>
           );

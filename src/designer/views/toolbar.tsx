@@ -40,9 +40,13 @@ export default function Toolbar({stageRef}: { stageRef: React.RefObject<Konva.St
     const stage = stageRef.current;
     if (!stage) return;
 
-    const dataURL = stage.toDataURL({
-      pixelRatio: 2
-    });
+    // The whole drawing, not only the part of it that's on the canvas now.
+    const margin = 20;
+    const {x, y, width, height} = stage.getLayers()[0].getClientRect();
+    const area = {x: x - margin, y: y - margin, width: width + 2 * margin, height: height + 2 * margin};
+    // iPhones can't make an image of more than about 16 million pixels.
+    const pixelRatio = Math.min(2, Math.sqrt(16_000_000 / (area.width * area.height)));
+    const dataURL = stage.toDataURL({...area, pixelRatio});
 
     const link = document.createElement('a');
     link.download = 'export.png';

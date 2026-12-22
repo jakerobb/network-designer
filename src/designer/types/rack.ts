@@ -8,7 +8,7 @@ import {
   Geometry,
   Identifier,
   idMatches,
-  PhysicalItem, WithDimensions,
+  PhysicalItem, rackUnitHeight, WithDimensions,
   XYPosition
 } from "@/designer/types";
 import {Inventory} from "@/designer/types/inventory";
@@ -105,6 +105,11 @@ export class Rack implements PhysicalItem {
       devices: this.devices,
       ...updates
     })
+  }
+
+  /** How tall the rack looks from the front or back, in millimeters. */
+  getFaceHeight(): number {
+    return this.topHeight + this.rackUnits * rackUnitHeight + this.bottomHeight;
   }
 
   getDevice(position: DeviceRackPosition, inventory: Inventory): (Device | undefined) {

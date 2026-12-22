@@ -1,7 +1,6 @@
-import React, {useEffect} from "react";
+import React from "react";
 import {
   Building,
-  Floor,
   getBounds,
   hasDimensions,
 } from "@/designer/types";
@@ -9,6 +8,7 @@ import {Group, Line, Rect} from "react-konva";
 import {useSelection} from "@/designer/selection-context";
 import RoomDiagram from "@/designer/views/room-diagram";
 import {useFloor} from "@/designer/floor-context";
+import {getShownFloor} from "@/designer/floors";
 
 type Props = {
   building: Building;
@@ -16,7 +16,7 @@ type Props = {
 
 export default function BuildingDiagram({building}: Props) {
   const {floorId} = useFloor();
-  const [floor, setFloor] = React.useState<Floor | undefined>(building.floors[0]);
+  const floor = getShownFloor(building, floorId);
   const {renderOrder} = useSelection();
   const offset = building.wallThickness / 2;
   const {width: buildingWidth, length: buildingLength} = getBounds(building);
@@ -31,6 +31,7 @@ export default function BuildingDiagram({building}: Props) {
               height={buildingLength + offset}
               strokeWidth={building.wallThickness}
               stroke={color}
+              listening={false}
         />
       );
     } else {
@@ -38,26 +39,14 @@ export default function BuildingDiagram({building}: Props) {
         <Line points={building.geometry.points.flatMap(point => [point.x, point.y])}
               strokeWidth={building.wallThickness}
               stroke={color}
-              closed/>
+              closed
+              listening={false}/>
       );
     }
   }
 
-  useEffect(() => {
-    if (floorId) {
-      const floor = building.floors?.find(floor => floor.id === floorId);
-      setFloor(floor);
-      if (!floor) {
-        console.warn(`Floor with ID ${floorId} not found in building ${building.label}`);
-      }
-    } else {
-      console.warn(`Floor ID is not set`);
-      return;
-    }
-  }, [floorId, building]);
-
   if (!floor) {
-    console.warn(`No floor found to render in building ${building.label} (floorId: ${floorId})`);
+    console.warn(`No floor found to render in building ${building.label}`);
     return null;
   }
 
@@ -72,7 +61,7 @@ export default function BuildingDiagram({building}: Props) {
       <Group x={(building.position?.x || 0) + offset} y={(building.position?.y || 0) + offset}>
         <Group x={floor.position?.x || 0} y={floor.position?.y || 0}>
           {
-            rooms.map((room, i) => <RoomDiagram key={i} room={room} building={building}/>)
+            rooms.map((room) => <RoomDiagram key={room.id.id} room={room} building={building}/>)
           }
         </Group>
       </Group>
