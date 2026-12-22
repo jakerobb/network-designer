@@ -1,24 +1,18 @@
 name: Publish
 
-# Puts the app where jakerobb.dev loads it from. A push to main goes to the beta
-# channel, which beta.jakerobb.org uses. Running this by hand with "live" puts
-# main on jakerobb.dev.
+# Puts the app on the beta channel, which beta.jakerobb.org loads it from, and
+# keeps a copy of it under its version. promote.yml puts one of those versions on
+# jakerobb.dev.
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      channel:
-        description: Where to publish
-        type: choice
-        options: [beta, live]
-        default: beta
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-${{ inputs.channel || 'beta' }}
+  group: publish
 
 jobs:
   publish:
@@ -51,12 +45,20 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Files in assets/ have a hash in their names, so they're cached for good
-      # and go first. Old ones are left for pages that are already open.
+      - name: Add the version
+        id: version
+        run: |
+          version="$(date -u +%Y%m%d%H%M%S)"
+          echo "{\"version\": \"$version\", \"commit\": \"$GITHUB_SHA\"}" > dist/version.json
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # The versions are kept, so that promote.yml can go back to an old one.
       - name: Upload
         env:
           R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          CHANNEL: ${{ inputs.channel || 'beta' }}
-        run: node scripts/upload.mjs dist "jakerobb-dev-apps/network-designer/$CHANNEL" --immutable assets
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node scripts/upload.mjs dist "jakerobb-dev-apps/network-designer/versions/$VERSION" --immutable assets
+          node scripts/promote.mjs jakerobb-dev-apps/network-designer beta "$VERSION"

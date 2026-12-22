@@ -35,12 +35,21 @@ Changing `mount` can break the site, because the site picks up a new version of 
 
 ## Publishing
 
-`publish.yml` uploads the build to a Cloudflare R2 bucket, in one of two channels:
+The site loads the app from a Cloudflare R2 bucket, which has two channels:
 
-- **beta:** on every push to `main`. Used by the beta site.
-- **live:** when the workflow is run by hand with `live` chosen. Used by jakerobb.dev.
+- **beta:** used by the beta site. Every push to `main` goes there (`publish.yml`).
+- **live:** used by jakerobb.dev. Run the **Promote to live** workflow (`promote.yml`) to copy a version there that's been
+  on beta. It promotes the version that's on beta now, unless you give it another. To undo a release, promote the version
+  before it.
 
-It's off until the repository has the variable `R2_ENDPOINT` and the secrets `R2_ACCESS_KEY_ID` and
+A version is named for when it was built, in UTC, like `20261222174116`. All of them are kept in the bucket, under
+`versions/`. Each channel's `version.json` says which one it has
+([beta](https://apps.jakerobb.dev/network-designer/beta/version.json), [live](https://apps.jakerobb.dev/network-designer/live/version.json)), and
+which commit that was built from. Past releases are under Deployments on GitHub.
+
+If a change to the site needs a change here, promote this one first.
+
+Publishing is off until the repository has the variable `R2_ENDPOINT` and the secrets `R2_ACCESS_KEY_ID` and
 `R2_SECRET_ACCESS_KEY`. The bucket is set up in Terraform, in
 [homelab](https://github.com/jakerobb/homelab/blob/main/terraform/cloudflare/jakerobb-dev-site.tf).
 
