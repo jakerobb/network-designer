@@ -1,0 +1,65 @@
+name: Publish
+
+# Puts the app where jakerobb.dev loads it from. A push to main goes to the beta
+# channel, which beta.jakerobb.org uses. Running this by hand with "live" puts
+# main on jakerobb.dev.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Where to publish
+        type: choice
+        options: [beta, live]
+        default: beta
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.channel || 'beta' }}
+
+jobs:
+  publish:
+    # Set the repository variable R2_ENDPOINT, and the two secrets below, to turn
+    # publishing on.
+    if: vars.R2_ENDPOINT != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Files in assets/ have a hash in their names, so they're cached for good
+      # and go first. Old ones are left for pages that are already open.
+      - name: Upload
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_ENDPOINT_URL: ${{ vars.R2_ENDPOINT }}
+          DESTINATION: s3://jakerobb-dev-apps/network-designer/${{ inputs.channel || 'beta' }}
+        run: |
+          aws s3 cp dist/assets "$DESTINATION/assets" --recursive --no-progress \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp dist "$DESTINATION" --recursive --exclude "assets/*" --no-progress \
+            --cache-control "no-cache"

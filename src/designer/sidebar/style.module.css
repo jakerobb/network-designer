@@ -1,0 +1,174 @@
+@reference "tailwindcss";
+
+.sidebar {
+  flex-basis: 300px;
+  flex-grow: 0;
+  flex-shrink: 0;
+  margin-left: 1em;
+  margin-top: 4em;
+
+  .tabs {
+
+  }
+
+  .details {
+    max-width: 400px;
+  }
+
+  .detailsHeading {
+    font-size: 120%;
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+  }
+
+  .detailsType {
+    font-weight: bold;
+    display: inline-block;
+    margin-right: 0.2em;
+
+    :after {
+      content: ":";
+    }
+  }
+
+  .detailsLabel {
+
+  }
+
+  .dimensions {
+    margin-top: 0.5em;
+  }
+
+  .points {
+    margin-top: 0.5em;
+  }
+
+  .jsonDetails {
+    margin-top: 0.5em;
+    font-family: monospace;
+    font-size: 80%;
+    white-space: pre;
+  }
+
+  .pointsHeader, .dimensionsHeader, .buildingsHeader, .capacityHeader, .devicesHeader, .floorsHeader, .racksHeader {
+    font-weight: bold;
+  }
+
+  .hovered {
+    background-color: #0000ff;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  .buildingsList {
+    margin-left: 1em;
+  }
+
+  .rackCapacity {
+    margin-top: 0.5em;
+  }
+
+  .rackUnits {
+
+  }
+
+  .floorLabel {
+
+  }
+
+  .rackUnitsLabel {
+  }
+
+  .rackUnitsValue {
+
+  }
+
+  .mountableDepth {
+
+  }
+
+  .mountableDepthLabel {
+  }
+
+  .mountableDepthValue {
+
+  }
+
+
+  .rackDevices {
+    margin-top: 0.5em;
+  }
+
+
+  .devicesList {
+    margin-left: 1em;
+  }
+
+  .deviceInRack {
+
+  }
+
+  .rackPositionLabel {
+    display: inline-block;
+    width: 3em;
+    text-align: right;
+    margin-right: 0.5em;
+    font-weight: bold;
+  }
+
+  .deviceLabel {
+
+  }
+
+  .rackPower {
+    margin-top: 0.5em;
+  }
+
+  .powerHeader {
+    font-weight: bold;
+  }
+
+  .inventory {
+
+  }
+
+  .catalog {
+
+  }
+}
+
+.portDetails {
+  white-space: nowrap;
+}
+
+.ports {
+  padding: 0.3em;
+}
+
+.portNumber {
+  margin-right: 0.2em;
+  font-size: 80%;
+}
+
+.portNumber::after {
+  content: ":";
+}
+
+.portType {
+  font-weight: bold;
+  margin-right: 0.5em;
+}
+
+.portLabel {
+  margin-right: 0.2em;
+}
+
+.portSpeeds {
+  font-size: 80%;
+  color: #888888;
+}
+
+.portFace {
+  font-size: 80%;
+  margin-right: 0.2em;
+}

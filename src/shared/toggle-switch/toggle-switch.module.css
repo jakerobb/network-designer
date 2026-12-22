@@ -1,0 +1,38 @@
+@reference "tailwindcss";
+
+.toggleSwitch {
+  @apply relative;
+}
+
+.toggleSwitchInput {
+  @apply hidden;
+}
+
+.toggleSwitchInput:checked ~ .toggleSwitchLabel .toggleSwitchThumb {
+  transform: translateX(100%);
+}
+
+.toggleSwitchInput:disabled ~ .toggleSwitchLabel .toggleSwitchSwitch {
+  opacity: 0.4;
+}
+
+.toggleSwitchInput:focus ~ .toggleSwitchLabel .toggleSwitchSwitch:after,
+.toggleSwitchInput:hover ~ .toggleSwitchLabel .toggleSwitchSwitch:after {
+  color: #2f4f6f;
+}
+
+.toggleSwitchLabel {
+  @apply flex select-none text-[0.8rem];
+}
+
+.toggleSwitchSwitch {
+  @apply relative grid grid-cols-2 items-center bg-[#d6dffa] rounded-full overflow-hidden p-[0.2em] text-[0.8rem] font-bold uppercase text-center gap-[0.2em] cursor-pointer;
+}
+
+.toggleSwitchThumb {
+  @apply absolute top-[0.15em] bottom-[0.15em] left-[0.15em] right-[0.15em] w-[calc(50%-0.15em)] bg-white rounded-full shadow-[0_0.1em_0.15em_0_hsla(0,0%,0%,0.15)] transition-transform duration-300;
+}
+
+.toggleLabel {
+  @apply z-2 px-3 py-[0.4em] text-[#1e293b] transition-colors duration-200;
+}

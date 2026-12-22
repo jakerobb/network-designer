@@ -1,0 +1,85 @@
+@reference "tailwindcss";
+
+.viewControls {
+
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 80vh;
+  flex-grow: 1;
+}
+
+.viewPort {
+  border: 1px solid #cccccc;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  overflow: scroll;
+}
+
+.breadcrumbLink {
+  color: #0066cc;
+}
+
+.breadcrumbCurrent {
+  font-weight: bold;
+}
+
+.breadcrumbSeparator {
+  margin-left: 5px;
+  margin-right: 5px;
+  color: #888888;
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border: 1px solid #cccccc;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  background-color: #f9f9f9;
+
+  button {
+    margin: 5px;
+  }
+
+  button:first-child {
+    margin-left: 20px;
+  }
+
+  button:last-child {
+    margin-right: 20px;
+  }
+
+  .spacer {
+    flex-grow: 1;
+  }
+
+  button.zoomInButton {
+  }
+
+  button.zoomOutButton {
+    margin-right: 20px;
+  }
+
+  button.downloadPngButton {
+    padding-right: 10px;
+  }
+
+  button.fitContentsButton {
+
+  }
+
+  button.centerContentsButton {
+
+  }
+
+  .unitToggle {
+    margin-right: 20px;
+  }
+
+}

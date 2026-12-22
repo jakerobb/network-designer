@@ -1,0 +1,75 @@
+/* For the development page only: a copy of what jakerobb.dev styles its pages with (app/globals.css there). */
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: -apple-system, BlinkMacSystemFont, Helvetica, "Segoe UI", Roboto, sans-serif;;
+  --font-mono: 'Fira Code', 'Courier New', monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, Helvetica, "Segoe UI", Roboto, sans-serif;
+
+  @apply text-sm lg:text-sm
+}
+
+h1 {
+  @apply text-2xl font-bold mb-3;
+}
+
+h2 {
+  @apply text-xl font-semibold;
+  margin-top: 1em !important;
+  margin-bottom: 0.2em !important;
+}
+
+ul {
+  @apply list-disc ml-4 mb-0;
+}
+
+li {
+  @apply ml-4 list-disc;
+}
+
+li li {
+  @apply list-[circle];
+}
+
+main {
+  @apply p-5 pt-16 lg:pt-4 lg:pl-8 lg:pr-8;
+
+  p {
+    line-height: 1.6;
+    margin-bottom: 1.5em;
+    @apply text-lg lg:text-sm;
+  }
+
+  a {
+    text-decoration: none;
+    /*font-size: inherit;*/
+    color: blue;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  a:visited {
+    color: purple;
+  }
+}

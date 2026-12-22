@@ -1,0 +1,40 @@
+@reference "tailwindcss";
+
+.networkDesigner {
+  select {
+    @apply text-lg bg-white border border-gray-400 rounded mr-1 py-[1px] my-0 mb-1;
+  }
+
+  option.notAnOption {
+    @apply text-gray-400 font-bold;
+  }
+
+  button:not(.iconButton) {
+    @apply cursor-pointer bg-white border border-black px-2 py-1 mt-1 text-sm rounded shadow-[inset_0_2px_0_#ffffff,inset_0_-2px_0_#cbd5e1] transition-all;
+  }
+
+  button:not(:disabled) {
+    @apply hover:brightness-95 active:shadow-inner active:translate-y-px;
+  }
+
+  button:disabled {
+    @apply cursor-default bg-gray-200 border-gray-400 text-gray-500 shadow-none active:translate-y-0;
+  }
+
+  button.iconButton {
+    @apply cursor-pointer bg-inherit border-0 mx-2 my-0 transition-all;
+  }
+}
+
+.networkDesignerView {
+  display: flex;
+  flex-direction: row;
+}
+
+.equipmentSelection {
+
+}
+
+.rackDiagram {
+
+}
