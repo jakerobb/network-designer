@@ -1,0 +1,52 @@
+name: Promote to live
+
+# Puts a version that's been on the beta channel on jakerobb.dev, without
+# rebuilding it. To undo a release, promote the version before it.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to promote, like 20261222174116 (leave blank for the one on beta now)
+        type: string
+
+run-name: Promote ${{ inputs.version || 'the version on beta' }} to live
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote
+
+jobs:
+  promote:
+    if: vars.R2_ENDPOINT != '' && github.ref == 'refs/heads/main'
+    # On my own cluster, for the same reason as in publish.yml.
+    runs-on: arc-runner-network-designer
+    timeout-minutes: 10
+    # Lists each release under Deployments on GitHub.
+    environment:
+      name: live
+      url: https://jakerobb.dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Promote
+        env:
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          VERSION: ${{ inputs.version }}
+        run: node scripts/promote.mjs jakerobb-dev-apps/network-designer live "$VERSION"

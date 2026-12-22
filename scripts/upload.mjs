@@ -10,7 +10,8 @@
 import {readFile, readdir} from "node:fs/promises";
 import {extname, join, relative, sep} from "node:path";
 import {parseArgs} from "node:util";
-import {DeleteObjectCommand, paginateListObjectsV2, PutObjectCommand, S3Client} from "@aws-sdk/client-s3";
+import {DeleteObjectCommand, PutObjectCommand} from "@aws-sdk/client-s3";
+import {client, forEach, list} from "./r2.mjs";
 
 const TYPES = {
     ".css": "text/css; charset=utf-8",
@@ -46,23 +47,6 @@ const unknown = files.filter(file => !TYPES[extname(file)]);
 if (unknown.length) throw new Error(`Add the type of these to TYPES in this script: ${unknown.join(", ")}`);
 if (!files.some(isImmutable) || files.every(isImmutable)) throw new Error(`${folder} doesn't look like a finished build.`);
 
-const client = new S3Client({
-    region: "auto",
-    endpoint: process.env.R2_ENDPOINT,
-    forcePathStyle: true,
-    // R2 doesn't support all of the checksums that the library adds by default.
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    responseChecksumValidation: "WHEN_REQUIRED",
-    credentials: {accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY},
-});
-
-async function forEach(items, action) {
-    const queue = [...items];
-    await Promise.all(Array.from({length: 8}, async () => {
-        while (queue.length) await action(queue.shift());
-    }));
-}
-
 const upload = async file => client.send(new PutObjectCommand({
     Bucket,
     Key: prefix + file,
@@ -77,13 +61,7 @@ console.log(`Uploaded ${files.length} files to ${destination}.`);
 
 if (options.delete) {
     const current = new Set(files);
-    const old = [];
-    for await (const page of paginateListObjectsV2({client}, {Bucket, Prefix: prefix})) {
-        for (const {Key} of page.Contents ?? []) {
-            const file = Key.slice(prefix.length);
-            if (!current.has(file) && !isImmutable(file)) old.push(Key);
-        }
-    }
-    await forEach(old, Key => client.send(new DeleteObjectCommand({Bucket, Key})));
+    const old = (await list(Bucket, prefix)).filter(file => !current.has(file) && !isImmutable(file));
+    await forEach(old, file => client.send(new DeleteObjectCommand({Bucket, Key: prefix + file})));
     console.log(`Removed ${old.length} old files.`);
 }
